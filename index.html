@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit 4.2 Practice: Boundaries &amp; the Big Cycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1e8d8; --surface:#faf5ea; --surface-2:#e9dec9; --line:#d3c2a5;
+  --ink:#2e231b; --muted:#6c5a49;
+  --accent:#b04a19; --accent-deep:#8c3519; --ochre:#8a5a12;
+  --ok:#3f6b2a; --ok-soft:#e5eed8; --bad:#a3301c; --bad-soft:#f6e1d9;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.0625rem;line-height:1.6}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+strong{color:#1f1611;font-weight:600}
+header.top{background:#e6d8bf;border-bottom:1px solid var(--line)}
+.top-inner{max-width:52rem;margin:0 auto;padding:1.75rem 1.25rem 0}
+.course{color:var(--muted);font-size:.95rem;margin:0 0 .35rem}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,4.6vw,2.8rem);line-height:1.08;margin:0 0 .6rem}
+.sub{margin:0 0 1.25rem;color:#4a3b2f;max-width:40rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;margin:0 -1.25rem;padding:0 1.25rem}
+.tab{background:none;border:none;border-bottom:3px solid transparent;padding:.6rem .85rem;white-space:nowrap;color:var(--muted);font-weight:500;min-height:2.75rem}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink)}
+.tab .tick{color:var(--ok);margin-left:.3rem}
+main{max-width:52rem;margin:0 auto;padding:1.75rem 1.25rem 4rem}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.5rem,3.2vw,1.9rem);line-height:1.15;margin:0 0 .6rem}
+p{margin:0 0 1rem}
+.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:.45rem .9rem;font-size:.95rem;min-height:2.6rem}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0 0}
+.status{font-family:var(--serif);font-size:1.05rem;margin:.75rem 0 0;min-height:1.6em}
+.status.ok{color:var(--ok)} .status.no{color:var(--bad)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;margin:1rem 0}
+
+/* Sort */
+.pool{display:flex;flex-wrap:wrap;gap:.5rem;min-height:3rem}
+.cardx{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;text-align:left;font-size:.95rem;max-width:100%;min-height:2.75rem}
+.cardx[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cardx.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.cardx.right{background:var(--ok-soft);border-color:var(--ok)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem;margin-top:1rem}
+.bin{background:var(--surface);border:2px dashed var(--line);border-radius:10px;padding:.75rem;min-height:8rem;display:flex;flex-direction:column;gap:.45rem}
+.bin.ready{border-color:var(--accent);border-style:solid}
+.bin-h{width:100%;text-align:left;background:none;border:none;padding:0;font-family:var(--serif);font-weight:600;font-size:1.05rem}
+.bin-h small{display:block;font-family:var(--sans);font-weight:400;font-size:.82rem;color:var(--muted)}
+
+/* Mirror */
+.mirror svg{display:block;width:100%;height:auto}
+.mirror rect.tile{cursor:pointer}
+.tilebtns{display:flex;flex-wrap:wrap;gap:.4rem}
+.tilebtn{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.35rem .6rem;min-height:2.75rem;min-width:4.5rem;font-size:.9rem}
+.tilebtn .sw{width:1.2rem;height:1.2rem}
+.legend{font-size:.9rem;color:var(--muted)}
+.sw{display:inline-block;width:.9rem;height:.9rem;border-radius:3px;vertical-align:-2px;margin-right:.25rem;border:1px solid #6b5a4c}
+
+/* Rates */
+.problem{font-family:var(--serif);font-size:1.2rem;line-height:1.5}
+input[type=number],input[type=text]{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.45rem .6rem;min-height:2.6rem}
+input[type=number]{width:8rem}
+input[type=text]{width:100%;max-width:22rem}
+.unit{color:var(--muted)}
+.work{border-left:3px solid var(--ochre);padding:.3rem 0 .3rem .85rem;margin-top:.75rem;color:#3a2d23}
+.meter{display:flex;gap:.3rem;margin:.75rem 0}
+.meter span{width:1.6rem;height:.6rem;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
+.meter span.on{background:var(--ok);border-color:var(--ok)}
+.shortcut{font-size:.95rem;color:var(--muted)}
+
+/* Summary */
+.summary{background:#fff;border:2px solid var(--accent-deep);border-radius:12px;padding:1.25rem;margin-top:1rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+[hidden]{display:none!important}
+@media print{
+  body{background:#fff}
+  header.top,.round:not(#r5),#r5 > :not(.summary){display:none!important}
+  #r5{display:block!important}
+  .summary{border:none}
+}
+
+.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.45rem}
+.qopts .cardx:disabled{opacity:1}
+.slots{list-style:none;padding:0;margin:1rem 0;counter-reset:s;display:grid;gap:.5rem}
+.slot{counter-increment:s;display:flex;align-items:center;gap:.6rem}
+.slot::before{content:counter(s);font-family:var(--serif);font-weight:700;font-size:1.2rem;color:var(--accent);width:1.5rem;text-align:right;flex:none}
+.slot-btn{flex:1;text-align:left;background:var(--surface);border:2px dashed var(--line);border-radius:8px;padding:.6rem .8rem;min-height:2.9rem;color:var(--muted)}
+.slot-btn.filled{border-style:solid;background:#fff;color:var(--ink)}
+.slot-btn.right{background:var(--ok-soft);border-color:var(--ok)}
+.slot-btn.wrong{background:var(--bad-soft);border-color:var(--bad)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <p class="course">Earth Systems Science, Unit 4.2 Practice</p>
+    <h1>Boundaries &amp; the Big Cycle</h1>
+    <p class="sub">Four short rounds to practice before the Mastery Checkpoint. Everything checks itself. Finish all four, then save your summary.</p>
+    <div class="tabs" role="tablist" aria-label="Practice rounds">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="r1" id="t1" data-r="1">1. Sort the features<span class="tick"></span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="r2" id="t2" data-r="2">2. Which plate sinks?<span class="tick"></span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="r3" id="t3" data-r="3">3. Name the boundary<span class="tick"></span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="r4" id="t4" data-r="4">4. Order the cycle<span class="tick"></span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="r5" id="t5" data-r="5">Summary<span class="tick"></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="round" id="r1" role="tabpanel" aria-labelledby="t1">
+  <h2>Round 1: Sort the features</h2>
+  <p>Where would you find each feature or process? Tap a card, then tap the box it belongs in. Tap a placed card to send it back.</p>
+  <div class="panel"><div class="pool" id="pool1"></div></div>
+  <div class="bins" id="bins1"></div>
+  <div class="controls"><button class="btn primary" type="button" id="check1">Check my sort</button></div>
+  <p class="status" id="st1" aria-live="polite"></p>
+</section>
+
+<section class="round" id="r2" role="tabpanel" aria-labelledby="t2" hidden>
+  <h2>Round 2: Which plate sinks?</h2>
+  <p>Two plates are converging in each case. Decide what happens. Use what you know about density: composition and temperature (age).</p>
+  <div id="q2"></div>
+  <p class="status" id="st2" aria-live="polite"></p>
+</section>
+
+<section class="round" id="r3" role="tabpanel" aria-labelledby="t3" hidden>
+  <h2>Round 3: Name the boundary</h2>
+  <p>Each description gives evidence a geologist might collect. Choose the type of boundary.</p>
+  <div id="q3"></div>
+  <p class="status" id="st3" aria-live="polite"></p>
+</section>
+
+<section class="round" id="r4" role="tabpanel" aria-labelledby="t4" hidden>
+  <h2>Round 4: Order the cycle</h2>
+  <p>Put the stages of the Wilson cycle in order, starting from a supercontinent. Tap a stage, then tap the numbered slot where it goes. Tap a placed stage to send it back.</p>
+  <div class="panel"><div class="pool" id="pool4"></div></div>
+  <ol class="slots" id="slots4"></ol>
+  <div class="controls"><button class="btn primary" type="button" id="check4">Check my order</button></div>
+  <p class="status" id="st4" aria-live="polite"></p>
+</section>
+
+<section class="round" id="r5" role="tabpanel" aria-labelledby="t5" hidden>
+  <h2>Summary</h2>
+  <p><label for="pname"><strong>Your name</strong></label><br><input id="pname" type="text" autocomplete="name" placeholder="First and last name"></p>
+  <div class="controls">
+    <button class="btn primary" type="button" id="buildSum">Show my summary</button>
+    <button class="btn" type="button" id="printSum" disabled>Save as PDF</button>
+  </div>
+  <div id="sumOut" aria-live="polite"></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  function shuffle(a){ a=a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  var done = {1:false,2:false,3:false,4:false};
+  var stats = {1:{first:null,total:0}, 2:{first:0,total:0}, 3:{first:0,total:0}, 4:{first:null,total:6}};
+
+  /* ---------- Tabs ---------- */
+  var tabs = document.querySelectorAll(".tab");
+  function show(r){
+    tabs.forEach(function(t){ t.setAttribute("aria-selected", String(t.getAttribute("data-r") === String(r))); });
+    document.querySelectorAll(".round").forEach(function(s){ s.hidden = s.id !== "r"+r; });
+    window.scrollTo(0,0);
+  }
+  tabs.forEach(function(t){ t.addEventListener("click", function(){ show(t.getAttribute("data-r")); }); });
+  function markDone(r){ done[r] = true; document.querySelector('#t'+r+' .tick').textContent = "✓"; }
+
+  /* ---------- Round 1: click-to-place sort ---------- */
+  (function(){
+    var pool = document.getElementById("pool1"), bins = document.getElementById("bins1"), st = document.getElementById("st1");
+    var selected = null, checked = false, binEls = {};
+    [["div","Divergent","plates move apart"],["conv","Convergent","plates move together"],["tf","Transform","plates slide past"]].forEach(function(b){
+      var d = document.createElement("div"); d.className = "bin"; d.setAttribute("data-bin", b[0]);
+      var h = document.createElement("button"); h.type = "button"; h.className = "bin-h"; h.innerHTML = esc(b[1]) + "<small>" + esc(b[2]) + "</small>";
+      h.setAttribute("aria-label", "Place selected card in: " + b[1]);
+      d.appendChild(h); bins.appendChild(d); binEls[b[0]] = d;
+      function place(){ if (!selected){ st.textContent = "Tap a card first, then tap a box."; st.className = "status"; return; } selected.setAttribute("aria-pressed","false"); selected.classList.remove("wrong"); d.appendChild(selected); selected = null; refresh(); }
+      h.addEventListener("click", place); d.addEventListener("click", function(e){ if (e.target === d) place(); });
+    });
+    var CARDS = [
+      ["Rift valley","div"],["Mid-ocean ridge","div"],["Decompression melting","div"],["Hydrothermal vents","div"],["Normal faults pulling crust apart","div"],
+      ["Deep ocean trench","conv"],["Volcanic arc on a continent","conv"],["Island arc","conv"],["Flux melting","conv"],["Accreted terranes","conv"],["Very high mountains with no volcanoes","conv"],
+      ["Strike-slip fault","tf"],["Streams offset sideways","tf"],["Fracture zones on the seafloor","tf"]
+    ];
+    shuffle(CARDS).forEach(function(c){
+      var b = document.createElement("button"); b.type = "button"; b.className = "cardx"; b.textContent = c[0]; b.setAttribute("data-ans", c[1]); b.setAttribute("aria-pressed","false");
+      b.addEventListener("click", function(){
+        if (b.classList.contains("right")) return;
+        if (b.parentElement !== pool){ b.classList.remove("wrong"); pool.appendChild(b); if (selected===b) selected=null; b.setAttribute("aria-pressed","false"); refresh(); return; }
+        if (selected === b){ selected = null; b.setAttribute("aria-pressed","false"); refresh(); return; }
+        if (selected) selected.setAttribute("aria-pressed","false");
+        selected = b; b.setAttribute("aria-pressed","true"); refresh();
+      });
+      pool.appendChild(b);
+    });
+    function refresh(){ Object.keys(binEls).forEach(function(k){ binEls[k].classList.toggle("ready", !!selected); }); }
+    document.getElementById("check1").addEventListener("click", function(){
+      var left = pool.querySelectorAll(".cardx").length;
+      if (left){ st.textContent = "Place every card first. " + left + " left."; st.className = "status"; return; }
+      var wrong = 0, total = 0;
+      Object.keys(binEls).forEach(function(k){ binEls[k].querySelectorAll(".cardx").forEach(function(c){ total++; if (c.getAttribute("data-ans") === k){ c.classList.add("right"); c.classList.remove("wrong"); } else { wrong++; c.classList.add("wrong"); } }); });
+      if (!checked){ checked = true; stats[1].first = total - wrong; stats[1].total = total; }
+      if (!wrong){ st.textContent = "All correct. Divergent boundaries build crust, convergent boundaries destroy or crumple it, and transform boundaries do neither."; st.className = "status ok"; markDone(1); }
+      else { st.textContent = wrong + (wrong===1 ? " card is" : " cards are") + " in the wrong box. They’re marked in red; tap one to send it back and try again."; st.className = "status no"; }
+    });
+  })();
+
+  /* ---------- Choice quiz component (rounds 2 and 3) ---------- */
+  function makeQuiz(round, containerId, statusId, items, finalMsg){
+    var box = document.getElementById(containerId), st = document.getElementById(statusId), left = items.length;
+    stats[round].total = items.length;
+    shuffle(items).forEach(function(it, n){
+      var card = document.createElement("div"); card.className = "panel";
+      card.innerHTML = '<p style="font-weight:600;margin-bottom:.6rem">' + (n+1) + '. ' + it.q + '</p>';
+      var opts = document.createElement("div"); opts.className = "qopts";
+      var fb = document.createElement("p"); fb.className = "status"; fb.style.fontSize = "1rem"; fb.setAttribute("aria-live","polite");
+      var answered = false;
+      it.opts.forEach(function(o){
+        var b = document.createElement("button"); b.type = "button"; b.className = "cardx"; b.textContent = o[1];
+        b.addEventListener("click", function(){
+          var ok = o[0] === it.a;
+          if (!answered){ answered = true; if (ok) stats[round].first++; }
+          if (ok){ b.classList.add("right"); opts.querySelectorAll(".cardx").forEach(function(x){ x.disabled = true; }); fb.textContent = "Correct. " + it.why; fb.className = "status ok"; left--; if (!left){ st.textContent = finalMsg; st.className = "status ok"; markDone(round); } }
+          else { b.classList.add("wrong"); fb.textContent = "Not quite. " + (it.hint || "Look at the evidence again."); fb.className = "status no"; }
+        });
+        opts.appendChild(b);
+      });
+      card.appendChild(opts); card.appendChild(fb); box.appendChild(card);
+    });
+  }
+  var SINK = [["A","Plate A sinks"],["B","Plate B sinks"],["N","Neither sinks: they collide"]];
+  makeQuiz(2, "q2", "st2", [
+    {q:"Plate A: the Nazca Plate (ocean crust). Plate B: the South American Plate (continental crust).", a:"A", opts:SINK, why:"Ocean crust is denser than continental crust, so the Nazca Plate subducts. That’s what built the Andes.", hint:"Compare the composition of the two plates. Which kind of crust is denser?"},
+    {q:"Plate A: the Indian Plate (continental crust). Plate B: the Eurasian Plate (continental crust).", a:"N", opts:SINK, why:"Both are continental and too buoyant to subduct, so they collided and built the Himalayas.", hint:"Can either continental plate sink very far into the mantle?"},
+    {q:"Plate A: ocean crust 25 million years old. Plate B: ocean crust 130 million years old.", a:"B", opts:SINK, why:"The 130-million-year-old crust has cooled longer, so it’s colder and denser.", hint:"Both are ocean plates. Which has had more time to cool?"},
+    {q:"Plate A: continental crust. Plate B: ocean crust only 10 million years old.", a:"B", opts:SINK, why:"Even young ocean crust is denser than continental crust, so it subducts, though often at a shallow angle.", hint:"Young ocean crust is warm, but is it less dense than a continent?"},
+    {q:"Plate A: ocean crust 160 million years old. Plate B: ocean crust 60 million years old.", a:"A", opts:SINK, why:"Older ocean crust is colder and denser, so Plate A sinks, forming a trench and an island arc.", hint:"Both are ocean plates. Which is older and colder?"},
+    {q:"Plate A: the African Plate’s continental crust. Plate B: Europe’s continental crust.", a:"N", opts:SINK, why:"Two continents collide rather than subduct. This collision helped build the Alps.", hint:"What happens when both plates are continental?"}
+  ], "All six done. Remember the rule: ocean beats continent (it sinks), older ocean beats younger ocean, and two continents collide.");
+
+  var TYPES = [["rift","Continental rift"],["ridge","Mid-ocean ridge"],["oc","Ocean–continent subduction"],["oo","Ocean–ocean subduction"],["cc","Continental collision"],["tf","Transform"]];
+  makeQuiz(3, "q3", "st3", [
+    {q:"Shallow earthquakes in a narrow line, no volcanoes, and a road built across the line has been bent sideways.", a:"tf", opts:TYPES, why:"Sideways offset with shallow quakes and no volcanoes is a transform boundary.", hint:"Which boundary moves things sideways without making or destroying crust?"},
+    {q:"A deep valley on land with active volcanoes and shallow earthquakes. GPS shows the land on either side moving apart.", a:"rift", opts:TYPES, why:"Land pulling apart into a valley with volcanoes is a continental rift.", hint:"The plates are moving apart, and this is on land."},
+    {q:"Earthquakes get deeper toward the east, down to 600 km. There’s a deep trench offshore and a line of tall volcanoes on the continent.", a:"oc", opts:TYPES, why:"Deep, sloping earthquakes and a volcanic arc on land mean an ocean plate subducting under a continent.", hint:"Deep earthquakes mean subduction. Are the volcanoes on a continent or on islands?"},
+    {q:"The highest mountains on Earth, with frequent shallow earthquakes spread over a wide region and no volcanoes.", a:"cc", opts:TYPES, why:"Huge mountains with broad earthquakes and no volcanoes mean two continents colliding.", hint:"The plates are converging, but nothing is subducting."},
+    {q:"An underwater mountain range with a valley down its center, hydrothermal vents, and shallow earthquakes.", a:"ridge", opts:TYPES, why:"That’s a mid-ocean ridge, where new ocean crust forms.", hint:"Where do hydrothermal vents form?"},
+    {q:"A curved chain of volcanic islands beside a deep trench, with earthquakes getting deeper beneath the islands.", a:"oo", opts:TYPES, why:"An island arc beside a trench means one ocean plate subducting under another.", hint:"Deep earthquakes mean subduction. Are the volcanoes on a continent or on islands?"},
+    {q:"Magnetic stripes form a mirror image on both sides of the boundary, and GPS stations on either side are moving apart.", a:"ridge", opts:TYPES, why:"Symmetric magnetic stripes form only at seafloor spreading ridges.", hint:"Where do magnetic stripes form? Think back to 4.1."},
+    {q:"Matching rock bodies on opposite sides of a fault are offset 225 km horizontally, and there are no volcanoes nearby.", a:"tf", opts:TYPES, why:"Large horizontal offsets of piercing points, with no volcanoes, mean a transform fault like the San Andreas.", hint:"Which boundary moves rocks sideways past each other?"}
+  ], "All eight done. Earthquake depth, volcanoes, and elevation together tell you the boundary type.");
+
+  /* ---------- Round 4: ordering ---------- */
+  (function(){
+    var ORDER = ["Supercontinent","Continental rift (like East Africa)","Young, narrow ocean (like the Red Sea)","Wide ocean with a mid-ocean ridge (like the Atlantic)","Ocean closing by subduction (like the Pacific)","Continental collision (like the Himalayas)"];
+    var pool = document.getElementById("pool4"), slotsEl = document.getElementById("slots4"), st = document.getElementById("st4");
+    var selected = null, checked = false, slots = [];
+    for (var i=0;i<6;i++){
+      var li = document.createElement("li"); li.className = "slot";
+      var b = document.createElement("button"); b.type = "button"; b.className = "slot-btn"; b.textContent = "Empty: tap to place a stage here"; b.setAttribute("data-i", i);
+      li.appendChild(b); slotsEl.appendChild(li); slots.push({btn:b, val:null});
+    }
+    var cards = shuffle(ORDER).map(function(t){
+      var c = document.createElement("button"); c.type = "button"; c.className = "cardx"; c.textContent = t; c.setAttribute("aria-pressed","false");
+      c.addEventListener("click", function(){
+        if (selected === c){ selected = null; c.setAttribute("aria-pressed","false"); return; }
+        if (selected) selected.setAttribute("aria-pressed","false");
+        selected = c; c.setAttribute("aria-pressed","true");
+      });
+      pool.appendChild(c); return c;
+    });
+    function renderSlot(s){ s.btn.textContent = s.val ? s.val : "Empty: tap to place a stage here"; s.btn.classList.toggle("filled", !!s.val); s.btn.classList.remove("wrong","right"); }
+    slots.forEach(function(s){
+      s.btn.addEventListener("click", function(){
+        if (s.btn.classList.contains("locked")) return;
+        if (selected){
+          if (s.val) returnCard(s.val);
+          s.val = selected.textContent; selected.remove(); selected = null; renderSlot(s);
+        } else if (s.val){ returnCard(s.val); s.val = null; renderSlot(s); }
+        else { st.textContent = "Tap a stage first, then tap a slot."; st.className = "status"; }
+      });
+    });
+    function returnCard(t){
+      var c = document.createElement("button"); c.type = "button"; c.className = "cardx"; c.textContent = t; c.setAttribute("aria-pressed","false");
+      c.addEventListener("click", function(){ if (selected === c){ selected = null; c.setAttribute("aria-pressed","false"); return; } if (selected) selected.setAttribute("aria-pressed","false"); selected = c; c.setAttribute("aria-pressed","true"); });
+      pool.appendChild(c);
+    }
+    document.getElementById("check4").addEventListener("click", function(){
+      if (slots.some(function(s){ return !s.val; })){ st.textContent = "Fill all six slots first."; st.className = "status"; return; }
+      var right = 0;
+      slots.forEach(function(s,i){ var ok = s.val === ORDER[i]; s.btn.classList.add(ok ? "right" : "wrong"); if (ok){ right++; s.btn.classList.add("locked"); } });
+      if (!checked){ checked = true; stats[4].first = right; }
+      if (right === 6){ st.textContent = "All correct. After the collision, the new supercontinent eventually rifts apart, and the cycle starts again."; st.className = "status ok"; markDone(4); }
+      else { st.textContent = (6-right) + " stage" + (6-right===1?" is":"s are") + " in the wrong place. Tap a red slot to send that stage back, then try again."; st.className = "status no"; }
+    });
+  })();
+
+  /* ---------- Summary ---------- */
+  document.getElementById("buildSum").addEventListener("click", function(){
+    var name = document.getElementById("pname").value.trim();
+    var rows = [
+      ["1. Sort the features", done[1], stats[1].total ? stats[1].first+" of "+stats[1].total+" correct on first check" : "Not started"],
+      ["2. Which plate sinks?", done[2], stats[2].first+" of "+stats[2].total+" correct on first try"],
+      ["3. Name the boundary", done[3], stats[3].first+" of "+stats[3].total+" correct on first try"],
+      ["4. Order the cycle", done[4], stats[4].first===null ? "Not started" : stats[4].first+" of 6 correct on first check"]
+    ];
+    var all = rows.every(function(r){ return r[1]; });
+    document.getElementById("sumOut").innerHTML = '<div class="summary"><h2 style="margin-top:0">Unit 4.2 Practice summary</h2>'+
+      '<p>'+(name ? "<strong>"+esc(name)+"</strong>" : '<span style="color:var(--bad)">Add your name above before saving.</span>')+' &nbsp;·&nbsp; '+new Date().toLocaleDateString()+'</p>'+
+      '<p style="font-family:var(--serif);font-size:1.25rem">'+(all ? "All four rounds complete." : "Not finished yet: "+rows.filter(function(r){return !r[1];}).map(function(r){return r[0];}).join(", ")+".")+'</p>'+
+      '<div style="overflow-x:auto"><table><thead><tr><th>Round</th><th>Status</th><th>Accuracy</th></tr></thead><tbody>'+
+      rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+(r[1]?"Complete":"Not complete")+'</td><td>'+r[2]+'</td></tr>'; }).join("")+'</tbody></table></div></div>';
+    document.getElementById("printSum").disabled = false;
+    if (all) markDone(5);
+  });
+  document.getElementById("printSum").addEventListener("click", function(){ window.print(); });
+
+  window.__p42 = {done:done, stats:stats};
+})();
+</script>
+</body>
+</html>
